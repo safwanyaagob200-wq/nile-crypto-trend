@@ -1,4 +1,4 @@
-import unittest, os, tempfile, subprocess
+import unittest, os, tempfile, subprocess, json
 from bot import *
 from bind import unwrap_bind_response
 
@@ -47,5 +47,16 @@ class TestBot(unittest.TestCase):
         self.assertTrue(os.path.exists(os.path.join(out, "PREDICTED.json")))
 
 
-if __name__ == "__main__":
-    unittest.main()
+    def test_predicted_not_ignored(self):
+        repo = os.path.dirname(os.path.abspath(__file__))
+        with open(os.path.join(repo, ".gitignore")) as f:
+            lines = [ln.strip() for ln in f if ln.strip() and not ln.strip().startswith("#")]
+        self.assertNotIn("PREDICTED.json", lines)
+        r = subprocess.run(["git", "check-ignore", "PREDICTED.json"], cwd=repo, capture_output=True, text=True)
+        self.assertNotEqual(r.returncode, 0)
+        p = os.path.join(repo, "PREDICTED.json")
+        if os.path.exists(p):
+            with open(p) as f:
+                data = json.load(f)
+            for k in ("handle", "order", "receipt"):
+                self.assertIn(k, data)

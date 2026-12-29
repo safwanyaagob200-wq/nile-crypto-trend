@@ -1,4 +1,7 @@
-"""Live runner for nile-crypto-trend (paper, cron-driven single cycle)."""
+"""Live runner for nile-crypto-trend (paper, cron-driven single cycle).
+
+PREDICTED.json is committed at repo root; it contains only handle/order/signed
+receipt and never secret keys."""
 import os
 import sys
 import json
